@@ -4,14 +4,22 @@ using Discount.Grpc;
 namespace Basket.API.Basket.StoreBasket;
 
 public record StoreBasketCommand(ShoppingCart Cart) : ICommand<StoreBasketResult>;
-public record StoreBasketResult(string userName);
+public record StoreBasketResult(string userId);
 
 public class StoreBasketCommandValidator : AbstractValidator<StoreBasketCommand>
 {
     public StoreBasketCommandValidator()
     {
-        RuleFor(x => x.Cart).NotNull().WithMessage("Cart can not be null");
-        RuleFor(x => x.Cart.UserName).NotEmpty().WithMessage("UserName is required");
+        RuleFor(x => x.Cart)
+            .NotNull()
+            .WithMessage("Cart cannot be null");
+
+        When(x => x.Cart is not null, () =>
+        {
+            RuleFor(x => x.Cart.UserId)
+                .NotEmpty()
+                .WithMessage("UserId is required");
+        });
     }
 }
 
@@ -25,7 +33,7 @@ public class StoreBasketCommandHandler(IBasketRepository repository, DiscountPro
 
         await repository.StoreBasket(command.Cart, cancellationToken);
 
-        return new StoreBasketResult(command.Cart.UserName);
+        return new StoreBasketResult(command.Cart.UserId);
 
     }
 

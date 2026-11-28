@@ -7,19 +7,26 @@ public class DeleteBasketEndpoints : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapDelete("/basket/{userName}", async (string userName, ISender sender) =>
+        app.MapDelete("/basket", async (HttpContext context, ISender sender) =>
         {
-            var result = await sender.Send(new DeleteBasketCommand(userName));
+            var userId = context.User.FindFirst("sub")?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+                return Results.Unauthorized();
+
+            var result = await sender.Send(new DeleteBasketCommand(userId));
 
             var response = result.Adapt<DeleteBasketResponse>();
 
             return Results.Ok(response);
         })
-        .WithName("DeleteProduct")
-        .Produces<DeleteBasketResponse>(StatusCodes.Status200OK)
-        .ProducesProblem(StatusCodes.Status400BadRequest)
-        .ProducesProblem(StatusCodes.Status404NotFound)
-        .WithSummary("Delete Product")
-        .WithDescription("Delete Product");
+            .RequireAuthorization()
+            .WithName("DeleteBasket")
+            .Produces<DeleteBasketResponse>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .WithSummary("Delete Basket")
+            .WithDescription("Delete the authenticated user's basket");
     }
 }

@@ -3,7 +3,9 @@
 public record BasketCheckoutEvent : IntegrationEvent
 {
     public string UserName { get; set; } = default!;
-    public Guid CustomerId { get; set; } = default!;
+    public Guid CustomerId { get; set; }
+    public string CustomerName { get; set; } = default!;
+    public string CustomerEmail { get; set; } = default!;
     public decimal TotalPrice { get; set; } = default!;
 
     // Shipping and BillingAddress

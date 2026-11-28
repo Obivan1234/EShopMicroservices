@@ -3,11 +3,18 @@
 public class UpdateOrderHandler(IApplicationDbContext dbContext)
     : ICommandHandler<UpdateOrderCommand, UpdateOrderResult>
 {
-    public async Task<UpdateOrderResult> Handle(UpdateOrderCommand command, CancellationToken cancellationToken)
+    public async Task<UpdateOrderResult> Handle(
+    UpdateOrderCommand command,
+    CancellationToken cancellationToken)
     {
         var orderId = OrderId.Of(command.Order.Id);
+        var customerId = CustomerId.Of(command.CustomerId);
+
         var order = await dbContext.Orders
-            .FindAsync([orderId], cancellationToken: cancellationToken);
+            .FirstOrDefaultAsync(
+                o => o.Id == orderId &&
+                     o.CustomerId == customerId,
+                cancellationToken);
 
         if (order is null)
         {
@@ -16,7 +23,6 @@ public class UpdateOrderHandler(IApplicationDbContext dbContext)
 
         UpdateOrderWithNewValues(order, command.Order);
 
-        dbContext.Orders.Update(order);
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return new UpdateOrderResult(true);

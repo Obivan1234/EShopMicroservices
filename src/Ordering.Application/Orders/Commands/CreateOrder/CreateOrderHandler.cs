@@ -2,11 +2,31 @@
 
 public class CreateOrderHandler(IApplicationDbContext dbContext) : ICommandHandler<CreateOrderCommand, CreateOrderResult>
 {
-    public async Task<CreateOrderResult> Handle(CreateOrderCommand command, CancellationToken cancellationToken)
+    public async Task<CreateOrderResult> Handle(
+        CreateOrderCommand command,
+        CancellationToken cancellationToken)
     {
+        var customerId = CustomerId.Of(command.CustomerId);
+
+        var customerExists = await dbContext.Customers
+            .AnyAsync(
+                c => c.Id == customerId,
+                cancellationToken);
+
+        if (!customerExists)
+        {
+            var customer = Customer.Create(
+                customerId,
+                command.CustomerName,
+                command.CustomerEmail);
+
+            dbContext.Customers.Add(customer);
+        }
+
         var order = CreateNewOrder(command.Order);
 
         dbContext.Orders.Add(order);
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return new CreateOrderResult(order.Id.Value);

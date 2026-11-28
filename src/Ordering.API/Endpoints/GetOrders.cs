@@ -9,6 +9,17 @@ public class GetOrders : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
+        app.MapGet("/test-auth-order", (HttpContext context) =>
+        {
+            return Results.Ok(new
+            {
+                Username = context.User.Identity?.Name,
+                UserId = context.User.FindFirst("sub")?.Value
+            });
+        })
+        .RequireAuthorization()
+        .WithName("TestAuthentication");
+
         app.MapGet("/orders", async ([AsParameters] PaginationRequest request, ISender sender) =>
         {
             var result = await sender.Send(new GetOrdersQuery(request));

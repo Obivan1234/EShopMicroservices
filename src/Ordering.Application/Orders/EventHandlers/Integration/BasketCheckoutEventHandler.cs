@@ -35,6 +35,10 @@ public class BasketCheckoutEventHandler
                 new OrderItemDto(orderId, new Guid("c67d6323-e8b1-4bdf-9a75-b0d0d2e7e914"), 1, 400)
             ]);
 
-        return new CreateOrderCommand(orderDto);
+        return new CreateOrderCommand(
+                CustomerId: message.CustomerId,
+                CustomerName: message.CustomerName,
+                CustomerEmail: message.CustomerEmail,
+                Order: orderDto);
     }
 }

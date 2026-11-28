@@ -5,14 +5,14 @@ namespace Basket.API.Data;
 
 public class CachedBasketRepository(IBasketRepository repository, IDistributedCache cache) : IBasketRepository
 {
-    public async Task<ShoppingCart> GetBasket(string userName, CancellationToken cancellationToken = default)
+    public async Task<ShoppingCart> GetBasket(string UserId, CancellationToken cancellationToken = default)
     {
-        var cachedBasket = await cache.GetStringAsync(userName, cancellationToken);
+        var cachedBasket = await cache.GetStringAsync(UserId, cancellationToken);
         if (!string.IsNullOrEmpty(cachedBasket))
             return JsonSerializer.Deserialize<ShoppingCart>(cachedBasket)!;
 
-        var basket  = await repository.GetBasket(userName, cancellationToken);
-        await cache.SetStringAsync(userName, JsonSerializer.Serialize(basket), cancellationToken);
+        var basket  = await repository.GetBasket(UserId, cancellationToken);
+        await cache.SetStringAsync(UserId, JsonSerializer.Serialize(basket), cancellationToken);
 
         return basket;
     }
@@ -21,15 +21,15 @@ public class CachedBasketRepository(IBasketRepository repository, IDistributedCa
     {
         await repository.StoreBasket(basket, cancellationToken);
 
-        await cache.SetStringAsync(basket.UserName, JsonSerializer.Serialize(basket), cancellationToken);
+        await cache.SetStringAsync(basket.UserId, JsonSerializer.Serialize(basket), cancellationToken);
 
         return basket;
     }
-    public async Task<bool> DeleteBasket(string userName, CancellationToken cancellationToken = default)
+    public async Task<bool> DeleteBasket(string userId, CancellationToken cancellationToken = default)
     {
-        await repository.DeleteBasket(userName, cancellationToken);
+        await repository.DeleteBasket(userId, cancellationToken);
 
-        await cache.RemoveAsync(userName, cancellationToken);
+        await cache.RemoveAsync(userId, cancellationToken);
 
         return true;
     }

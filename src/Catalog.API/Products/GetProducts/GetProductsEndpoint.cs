@@ -1,4 +1,6 @@
-﻿namespace Catalog.API.Products.GetProducts;
+﻿using BuildingBlocks.Authentication;
+
+namespace Catalog.API.Products.GetProducts;
 
 public record GetProductsRequest(int? PageNumber = 1, int? PageSize = 10);
 public record GetProductsResponse(IEnumerable<Product> Products);
@@ -31,7 +33,10 @@ public class GetProductsEndpoint : ICarterModule
             {
                 Message = "Authentication successful",
                 Username = username,
-                UserId = context.User.FindFirst("sub")?.Value
+                UserId = context.User.FindFirst("sub")?.Value,
+
+                IsAdmin = context.User.IsInRole("Admin"),
+                IsUser = context.User.IsInRole("User")
             });
         })
         .RequireAuthorization()

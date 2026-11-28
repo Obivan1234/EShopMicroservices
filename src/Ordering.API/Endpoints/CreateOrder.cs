@@ -8,20 +8,41 @@ public class CreateOrder : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPost("/orders", async (CreateOrderRequest request, ISender sender) =>
-        {
-            var command = request.Adapt<CreateOrderCommand>();
+        app.MapPost("/orders", async (
+            CreateOrderRequest request,
+            HttpContext context,
+            ISender sender) =>
+                {
+                    var principal = context.User;
 
-            var result = await sender.Send(command);
+                    var sub = principal.FindFirst("sub")?.Value;
+                    var name = principal.FindFirst("name")?.Value
+                        ?? principal.Identity?.Name;
+                    var email = principal.FindFirst("email")?.Value;
 
-            var response = result.Adapt<CreateOrderResponse>();
+                    if (!Guid.TryParse(sub, out var customerId) ||
+                        string.IsNullOrWhiteSpace(name) ||
+                        string.IsNullOrWhiteSpace(email))
+                    {
+                        return Results.Unauthorized();
+                    }
 
-            return Results.Created($"/orders/{response.Id}", response);
-        })
+                    var command = new CreateOrderCommand(
+                        customerId,
+                        name,
+                        email,
+                        request.Order with { CustomerId = customerId });
+
+                    var result = await sender.Send(command);
+
+                    return Results.Created(
+                        $"/orders/{result.Id}",
+                        new CreateOrderResponse(result.Id));
+                })
+        .RequireAuthorization()
         .WithName("CreateOrder")
         .Produces<CreateOrderResponse>(StatusCodes.Status201Created)
-        .ProducesProblem(StatusCodes.Status400BadRequest)
-        .WithSummary("Create Order")
-        .WithDescription("Create Order");
+        .Produces(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status400BadRequest);
     }
 }

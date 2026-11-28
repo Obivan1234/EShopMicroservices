@@ -113,6 +113,7 @@ services:
       - MessageBroker__Host=amqp://ecommerce-mq:5672
       - MessageBroker__UserName=guest
       - MessageBroker__Password=guest
+      - Keycloak__MetadataAddress=http://keycloak:8080/realms/eshop/.well-known/openid-configuration
     depends_on:
       - basketdb
       - distibutedcache
@@ -153,6 +154,7 @@ services:
       - MessageBroker__UserName=guest
       - MessageBroker__Password=guest
       - FeatureManagement__OrderFullfilment=false
+      - Keycloak__MetadataAddress=http://keycloak:8080/realms/eshop/.well-known/openid-configuration
     depends_on:
       - orderdb
       - messagebroker

@@ -7,18 +7,24 @@ public class GetBasketEndpoints : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapGet("/basket/{userName}", async (string userName, ISender sender) =>
+        app.MapGet("/basket", async (HttpContext context, ISender sender) =>
         {
-            var result = await sender.Send(new GetBasketQuery(userName));
+            var userId = context.User.FindFirst("sub")?.Value;
 
-            var respose = result.Adapt<GetBasketResponse>();
+            if (string.IsNullOrEmpty(userId))
+                return Results.Unauthorized();
 
-            return Results.Ok(respose);
+            var result = await sender.Send(new GetBasketQuery(userId));
+
+            var response = result.Adapt<GetBasketResponse>();
+
+            return Results.Ok(response);
         })
-        .WithName("GetProductById")
+        .RequireAuthorization()
+        .WithName("GetBasket")
         .Produces<GetBasketResponse>(StatusCodes.Status200OK)
-        .ProducesProblem(StatusCodes.Status400BadRequest)
-        .WithSummary("Get Product By Id")
-        .WithDescription("Get Product By Id");
+        .Produces(StatusCodes.Status401Unauthorized)
+        .WithSummary("Get Basket")
+        .WithDescription("Get authenticated user's basket");
     }
 }

@@ -9,9 +9,19 @@ public class UpdateOrder : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPut("/orders", async (UpdateOrderRequest request, ISender sender) =>
+        app.MapPut("/orders", async (
+               UpdateOrderRequest request,
+               HttpContext context,
+               ISender sender) =>
         {
-            var command = request.Adapt<UpdateOrderCommand>();
+            var sub = context.User.FindFirst("sub")?.Value;
+
+            if (!Guid.TryParse(sub, out var customerId))
+                return Results.Unauthorized();
+
+            var command = new UpdateOrderCommand(
+                customerId,
+                request.Order);
 
             var result = await sender.Send(command);
 
@@ -19,10 +29,12 @@ public class UpdateOrder : ICarterModule
 
             return Results.Ok(response);
         })
-        .WithName("UpdateOrder")
-        .Produces<UpdateOrderResponse>(StatusCodes.Status200OK)
-        .ProducesProblem(StatusCodes.Status400BadRequest)
-        .WithSummary("Update Order")
-        .WithDescription("Update Order");
+           .RequireAuthorization()
+           .WithName("UpdateOrder")
+           .Produces<UpdateOrderResponse>(StatusCodes.Status200OK)
+           .Produces(StatusCodes.Status401Unauthorized)
+           .ProducesProblem(StatusCodes.Status400BadRequest)
+           .WithSummary("Update Order")
+           .WithDescription("Update authenticated customer's order");
     }
 }
