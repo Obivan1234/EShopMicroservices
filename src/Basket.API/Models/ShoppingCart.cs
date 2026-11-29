@@ -1,10 +1,16 @@
-﻿namespace Basket.API.Models;
+﻿using JasperFx;
+
+namespace Basket.API.Models;
 
 public class ShoppingCart
 {
-    public string UserId { get; set; } = default;
+    [Identity]
+    public string UserId { get; set; } = default!;
+
     public List<ShoppingCartItem> Items { get; set; } = new();
-    public decimal TotalPrice => Items.Sum(x => x.Price * x.Quantity);
+
+    public decimal TotalPrice =>
+        Items.Sum(x => x.Price * x.Quantity);
 
     public ShoppingCart(string userId)
     {
@@ -13,6 +19,5 @@ public class ShoppingCart
 
     public ShoppingCart()
     {
-        
     }
 }
