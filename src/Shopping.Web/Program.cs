@@ -1,7 +1,35 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Shopping.Web.Authentication;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+
+builder.Services.AddAuthentication(
+    CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Login";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy =
+            CookieSecurePolicy.SameAsRequest;
+
+        options.ExpireTimeSpan = TimeSpan.FromHours(1);
+    });
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration =
+        builder.Configuration.GetConnectionString("Redis");
+
+    options.InstanceName = "eshop:auth:";
+});
+
+builder.Services.AddScoped<IAuthSessionStore, RedisAuthSessionStore>();
 
 builder.Services.AddRefitGeneratedClient<ICatalogService>()
     .ConfigureHttpClient(c =>
@@ -19,6 +47,20 @@ builder.Services.AddRefitGeneratedClient<IOrderService>()
         c.BaseAddress = new Uri(builder.Configuration["ApiSettings:GatewayAddress"]!);
     });
 
+builder.Services.AddHttpClient<IKeycloakAuthService, KeycloakAuthService>(
+    client =>
+    {
+        client.BaseAddress = new Uri("http://keycloak:8080/realms/eshop/protocol/openid-connect/");
+    });
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration =
+        builder.Configuration.GetConnectionString("Redis");
+
+    options.InstanceName = "eshop:auth:";
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -33,6 +75,7 @@ app.UseHttpsRedirection();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
