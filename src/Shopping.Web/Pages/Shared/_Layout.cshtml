@@ -41,20 +41,54 @@
                         </li>
                     </ul>
 
-                    <form class="form-inline my-2 my-lg-0">
+                    <div class="form-inline my-2 my-lg-0">
+
+                        <!-- Search -->
                         <div class="input-group input-group-sm">
-                            <input type="text" class="form-control" placeholder="Search...">
+                            <input type="text"
+                                   class="form-control"
+                                   placeholder="Search...">
+
                             <div class="input-group-append">
-                                <button type="button" class="btn btn-secondary btn-number">
+                                <button type="button"
+                                        class="btn btn-secondary btn-number">
                                     <i class="fa fa-search"></i>
                                 </button>
                             </div>
                         </div>
-                        <a class="btn btn-success btn-sm ml-3" asp-area="" asp-page="/Cart">
+
+                        <!-- Cart -->
+                        <a class="btn btn-success btn-sm ml-3"
+                           asp-area=""
+                           asp-page="/Cart">
                             <i class="fa fa-shopping-cart"></i> Cart
                             <span class="badge badge-light">3</span>
                         </a>
-                    </form>
+
+                        <!-- Authentication -->
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <span class="text-light ml-3 mr-2">
+                                <i class="fa fa-user"></i>
+                                @User.Identity.Name
+                            </span>
+
+                            <form asp-page="/Logout" method="post" class="d-inline">
+                                <button type="submit"
+                                        class="btn btn-outline-light btn-sm">
+                                    Logout
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-page="/Login"
+                               class="btn btn-outline-light btn-sm ml-3">
+                                Login
+                            </a>
+                        }
+
+                    </div>
                 </div>
             </div>
         </nav>

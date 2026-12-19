@@ -1,5 +1,6 @@
 namespace Shopping.Web.Pages
 {
+    [Microsoft.AspNetCore.Authorization.Authorize]
     public class CheckoutModel
         (IBasketService basketService, ILogger<CheckoutModel> logger)
         : PageModel

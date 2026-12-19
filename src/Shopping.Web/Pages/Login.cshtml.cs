@@ -3,8 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.IdentityModel.Tokens.Jwt;
 using Shopping.Web.Authentication;
 
 namespace Shopping.Web.Pages;
@@ -64,9 +63,21 @@ public class LoginModel(
             session,
             cancellationToken);
 
+        var jwt = new JwtSecurityTokenHandler()
+            .ReadJwtToken(tokens.AccessToken);
+
+        var userId = jwt.Subject;
+
+        if (!Guid.TryParse(userId, out _))
+        {
+            throw new InvalidOperationException(
+                "Invalid Keycloak user ID.");
+        }
+
         var claims = new List<Claim>
         {
             new(ClaimTypes.Name, Input.UserName),
+            new(ClaimTypes.NameIdentifier, userId),
             new("eshop_session_id", sessionId)
         };
 

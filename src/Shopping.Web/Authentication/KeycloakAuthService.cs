@@ -35,4 +35,55 @@ public class KeycloakAuthService(HttpClient httpClient, IConfiguration configura
         return await response.Content.ReadFromJsonAsync<KeycloakTokenResponse>(
             cancellationToken);
     }
+
+    public async Task<KeycloakTokenResponse?> RefreshTokenAsync(string refreshToken, CancellationToken cancellationToken = default)
+    {
+        var clientId = configuration["KeycloakLogin:ClientId"]!;
+        var clientSecret = configuration["KeycloakLogin:ClientSecret"]!;
+
+        using var content = new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["grant_type"] = "refresh_token",
+                ["client_id"] = clientId,
+                ["client_secret"] = clientSecret,
+                ["refresh_token"] = refreshToken
+            });
+
+        using var response = await httpClient.PostAsync(
+            "token",
+            content,
+            cancellationToken);
+
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+            return null;
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content
+            .ReadFromJsonAsync<KeycloakTokenResponse>(
+                cancellationToken);
+    }
+
+    public async Task RevokeTokenAsync(string refreshToken, CancellationToken cancellationToken = default)
+    {
+        var clientId = configuration["KeycloakLogin:ClientId"]!;
+        var clientSecret = configuration["KeycloakLogin:ClientSecret"]!;
+
+        using var content = new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["client_id"] = clientId,
+                ["client_secret"] = clientSecret,
+                ["token"] = refreshToken,
+                ["token_type_hint"] = "refresh_token"
+            });
+
+        using var response = await httpClient.PostAsync(
+            "revoke",
+            content,
+            cancellationToken);
+
+        response.EnsureSuccessStatusCode();
+    }
 }
