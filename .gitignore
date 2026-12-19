@@ -427,3 +427,6 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Keycloak realm export (contains client secrets and password hashes)
+src/keycloak/*.json
