@@ -70,7 +70,9 @@ services:
       - keycloakdb
     ports:
       - "8085:8080"
-    command: start-dev
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    command: start-dev --import-realm
 
   messagebroker:
     container_name: messagebroker
