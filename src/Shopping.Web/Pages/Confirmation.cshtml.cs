@@ -1,5 +1,6 @@
 namespace Shopping.Web.Pages;
 
+[Microsoft.AspNetCore.Authorization.Authorize]
 public class ConfirmationModel : PageModel
 {
     public string Message { get; set; } = string.Empty;

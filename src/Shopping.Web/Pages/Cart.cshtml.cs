@@ -1,5 +1,6 @@
 namespace Shopping.Web.Pages
 {
+    [Microsoft.AspNetCore.Authorization.Authorize]
     public class CartModel(IBasketService basketService, ILogger<CartModel> logger) : PageModel
     {
         public ShoppingCartModel Cart { get; set; } = new ShoppingCartModel();

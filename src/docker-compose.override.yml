@@ -191,6 +191,8 @@ services:
       - ASPNETCORE_HTTP_PORTS=8080
       - ASPNETCORE_HTTPS_PORTS=8081
       - ApiSettings__GatewayAddress=http://yarpapigateway:8080
+      - KeycloakOidc__ClientSecret=${ESHOP_OIDC_CLIENT_SECRET}
+      - ConnectionStrings__Redis=distibutedcache:6379
     depends_on:
       - yarpapigateway
     ports:
